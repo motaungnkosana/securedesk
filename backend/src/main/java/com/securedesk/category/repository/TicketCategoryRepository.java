@@ -1,12 +1,11 @@
 package com.securedesk.category.repository;
 
-import java.util.UUID;
-
+import com.securedesk.category.entity.TicketCategory;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.securedesk.category.entity.TicketCategory;
+import java.util.UUID;
 
-public interface TicketCategoryRepository extends JpaRepository<TicketCategory,UUID> {
+public interface TicketCategoryRepository extends JpaRepository<TicketCategory, UUID> {
 
-	boolean existByNameIgnoreCase(String name);
+    boolean existsByNameIgnoreCase(String name);
 }

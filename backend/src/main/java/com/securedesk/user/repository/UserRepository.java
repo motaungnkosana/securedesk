@@ -1,16 +1,14 @@
 package com.securedesk.user.repository;
 
+import com.securedesk.user.entity.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+public interface UserRepository extends JpaRepository<User, UUID> {
 
-import com.securedesk.user.entity.User;
+    Optional<User> findByEmailIgnoreCase(String email);
 
-public interface UserRepository extends JpaRepository<User,UUID> {
-	
-	Optional<User> findByEmailIgnoreCase(String email);
-	
-	boolean existByEmailIgnoreCase(String emali);
-
+    boolean existsByEmailIgnoreCase(String email);
 }
