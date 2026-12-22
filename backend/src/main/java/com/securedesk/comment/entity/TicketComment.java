@@ -3,7 +3,8 @@ package com.securedesk.comment.entity;
 import com.securedesk.ticket.entity.Ticket;
 import com.securedesk.user.entity.User;
 import jakarta.persistence.*;
-import java.time.Instant;
+
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Entity
@@ -30,21 +31,27 @@ public class TicketComment {
     private CommentVisibility visibility;
 
     @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
+    private OffsetDateTime createdAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private OffsetDateTime updatedAt;
 
     @PrePersist
     protected void onCreate() {
-        createdAt = Instant.now();
+        OffsetDateTime now = OffsetDateTime.now(java.time.ZoneOffset.UTC);
+        createdAt = now;
+        updatedAt = now;
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = OffsetDateTime.now(java.time.ZoneOffset.UTC);
     }
 
     // Getters and setters
 
     public UUID getId() {
         return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
     }
 
     public Ticket getTicket() {
@@ -79,7 +86,11 @@ public class TicketComment {
         this.visibility = visibility;
     }
 
-    public Instant getCreatedAt() {
+    public OffsetDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public OffsetDateTime getUpdatedAt() {
+        return updatedAt;
     }
 }

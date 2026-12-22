@@ -15,6 +15,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
@@ -79,5 +80,17 @@ public class AuthController {
 	
 	    return ResponseEntity.ok(response);
 	}
+
+    /**
+     * Forces Spring Security to generate and deliver the XSRF-TOKEN cookie.
+     * React (or any SPA) must GET this endpoint before the first login so
+     * that the cookie is present and can be echoed back as X-XSRF-TOKEN.
+     */
+    @GetMapping("/csrf")
+    public ResponseEntity<Void> csrf(HttpServletRequest request) {
+        // Touching the attribute causes Spring to write the cookie.
+        request.getAttribute(CsrfToken.class.getName());
+        return ResponseEntity.noContent().build();
+    }
 
 }
