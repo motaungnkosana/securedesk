@@ -1,22 +1,42 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import Layout from './components/Layout';
 
-function App() {
+import LoginPage        from './pages/LoginPage';
+import DashboardPage    from './pages/DashboardPage';
+import TicketsPage      from './pages/TicketsPage';
+import CreateTicketPage from './pages/CreateTicketPage';
+import TicketDetailPage from './pages/TicketDetailPage';
+import UsersPage        from './pages/UsersPage';
+
+export default function App() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950">
-      <div className="text-center">
-        <h1 className="text-5xl font-bold text-white">
-          SecureDesk
-        </h1>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public */}
+          <Route path="/login" element={<LoginPage />} />
 
-        <p className="mt-4 text-slate-400">
-          Secure Team Helpdesk System
-        </p>
+          {/* Protected — any authenticated user */}
+          <Route element={<ProtectedRoute />}>
+            <Route element={<Layout />}>
+              <Route index element={<DashboardPage />} />
+              <Route path="tickets"      element={<TicketsPage />} />
+              <Route path="tickets/new"  element={<CreateTicketPage />} />
+              <Route path="tickets/:id"  element={<TicketDetailPage />} />
 
-        <button className="mt-6 rounded-lg bg-blue-600 px-6 py-3 text-white hover:bg-blue-700">
-          Get Started
-        </button>
-      </div>
-    </div>
-  )
+              {/* Admin only */}
+              <Route element={<ProtectedRoute role="ADMIN" />}>
+                <Route path="users" element={<UsersPage />} />
+              </Route>
+            </Route>
+          </Route>
+
+          {/* Catch-all */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
 }
-
-export default App
