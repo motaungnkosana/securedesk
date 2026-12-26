@@ -33,7 +33,11 @@ async function request(method, path, body) {
 
   if (res.status === 204) return null;
 
-  const data = await res.json();
+  // Only parse JSON when the server actually sends it.
+  // Spring Security error responses can be HTML/redirects.
+  const contentType = res.headers.get('content-type') ?? '';
+  const isJson = contentType.includes('application/json');
+  const data = isJson ? await res.json() : null;
 
   if (!res.ok) {
     const err = new Error(data?.message ?? `HTTP ${res.status}`);
@@ -56,4 +60,6 @@ export const api = {
 /** Call once before the first login to seed the XSRF-TOKEN cookie. */
 export async function fetchCsrf() {
   await fetch(`${BASE}/auth/csrf`, { credentials: 'include' });
+  // Small yield so the browser processes the Set-Cookie header
+  await new Promise((r) => setTimeout(r, 50));
 }

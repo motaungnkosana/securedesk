@@ -20,7 +20,11 @@ export default function LoginPage() {
       await login(email, password);
       navigate('/');
     } catch (err) {
-      setError(err.data?.message ?? 'Invalid email or password.');
+      if (err.status === 401 || err.status === 403) {
+        setError('Invalid email or password.');
+      } else {
+        setError(err.data?.message ?? err.message ?? 'Something went wrong. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
